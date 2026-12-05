@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lost &amp; Found Board</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Lost &amp; Found Board</h1>
+    <div class="row" id="who"></div>
+    <nav>
+      <a href="#board">Browse</a>
+      <a href="#post">Post item</a>
+      <a href="#messages">Messages<span class="badge" id="unread" hidden></span></a>
+      <a href="#mine">My posts</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-board">
+    <div class="filters">
+      <div class="seg" id="typeSeg" role="group" aria-label="Lost or found">
+        <button data-t="" aria-pressed="true">All</button>
+        <button data-t="lost" aria-pressed="false">Lost</button>
+        <button data-t="found" aria-pressed="false">Found</button>
+      </div>
+      <input id="search" type="search" placeholder="Search: blue bottle, library..." aria-label="Search">
+      <select id="catFilter" aria-label="Category"><option value="">All categories</option></select>
+    </div>
+    <div class="grid" id="board"><p class="empty">Loading the board...</p></div>
+  </section>
+
+  <section id="v-post" hidden>
+    <form class="panel" id="postForm" novalidate>
+      <h2>Post an item</h2>
+      <div class="row">
+        <label style="display:flex;gap:6px"><input type="radio" name="type" value="lost" checked style="width:auto"> I lost something</label>
+        <label style="display:flex;gap:6px"><input type="radio" name="type" value="found" style="width:auto"> I found something</label>
+      </div>
+      <label>Item name<input name="name" maxlength="60" placeholder="Blue water bottle"></label>
+      <label>Category<select name="category" id="catPost"><option value="">Choose one</option></select></label>
+      <label>Where<input name="place" maxlength="80" placeholder="Basketball court"></label>
+      <label>When<input name="date" type="date"></label>
+      <label>Short description<textarea name="description" maxlength="300" rows="3" placeholder="Colour, brand, marks. If you found it, keep one detail secret to check the owner."></textarea></label>
+      <label>Photo (optional)<input type="file" id="photo" accept="image/*"></label>
+      <img id="preview" alt="Photo preview" hidden style="max-height:180px;border-radius:8px;justify-self:start">
+      <p class="meta">Don't write phone numbers or emails. People will message you here.</p>
+      <p class="error" role="alert"></p>
+      <button class="primary">Post to board</button>
+    </form>
+  </section>
+
+  <section id="v-messages" hidden><div id="chats"></div></section>
+  <section id="v-mine" hidden><div class="grid" id="mine"></div></section>
+</main>
+
+<dialog id="auth">
+  <form novalidate>
+    <h2>Who are you?</h2>
+    <p class="meta">Enter a name. Others see only this. This demo saves everything in this browser and has no passwords.</p>
+    <label>Name<input name="name" maxlength="30" placeholder="Asha 9B"></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button class="primary">Continue</button><button type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="claim">
+  <form novalidate>
+    <h2></h2>
+    <p class="meta"></p>
+    <label>Your message<textarea name="message" rows="4" maxlength="500"></textarea></label>
+    <p class="error" role="alert"></p>
+    <div class="row"><button class="primary">Send privately</button><button type="button" data-close>Cancel</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script src="script.js"></script>
+</body>
+</html>
