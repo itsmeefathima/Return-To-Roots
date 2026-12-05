@@ -5,7 +5,68 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lost &amp; Found Board</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<style>
+/* Each post is a luggage tag: punched hole, coloured stub for Lost or Found */
+:root{--bg:#eef1f6;--card:#fff;--ink:#17213a;--soft:#586480;--line:#d3d9e6;--accent:#2b4acb;--on:#fff;
+  --lost:#b83a1e;--lost-bg:#ffe6df;--found:#12714f;--found-bg:#dcf3e8;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--card:#1a2130;--ink:#e8ecf5;--soft:#a1acc4;--line:#2f394d;--accent:#93a8ff;--on:#10151f;
+  --lost:#ff9a82;--lost-bg:#46241d;--found:#74d6ac;--found-bg:#163a2d;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;padding-bottom:84px}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.2;margin:0}
+.wrap{max-width:960px;margin:0 auto;padding-inline:16px}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px;flex-wrap:wrap}
+header h1{font-size:22px;font-weight:800}
+nav{display:flex;gap:4px;background:var(--card)}
+nav a{padding:8px 12px;border-radius:8px;color:var(--soft);text-decoration:none;font-weight:600;text-align:center}
+nav a[aria-current]{background:var(--accent);color:var(--on)}
+@media (max-width:640px){nav{position:fixed;inset:auto 0 0;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}nav a{flex:1;font-size:13px;padding-inline:4px}}
+.badge{display:inline-block;min-width:18px;margin-left:4px;border-radius:9px;background:var(--lost);color:var(--card);font-size:11px}
+main{padding-block:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:9px 14px;font-weight:600}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button.link{border:0;background:none;padding:4px 0;color:var(--accent);text-align:left}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:grid;gap:4px;font-weight:600;font-size:13px}
+form{display:grid;gap:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters{display:grid;gap:10px;grid-template-columns:1fr;margin-bottom:16px}
+@media (min-width:640px){.filters{grid-template-columns:auto 1fr 200px}}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{flex:1;border:0;border-radius:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));align-items:start}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:6px 14px 14px 6px;overflow:hidden;min-width:0;overflow-wrap:anywhere}
+.stub{display:flex;align-items:center;gap:8px;padding:6px 12px;font-weight:600;font-size:13px}
+.stub::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px #0005}
+.stub span:last-child{margin-left:auto;font-weight:400}
+.lost .stub{background:var(--lost-bg);color:var(--lost)}
+.found .stub{background:var(--found-bg);color:var(--found)}
+.tag img{display:block;width:100%;height:180px;object-fit:cover}
+.body{padding:12px;display:grid;gap:8px}
+.body h3{font-size:18px}
+.body p{margin:0}
+.meta{color:var(--soft);font-size:13px}
+.match{border-top:1px dashed var(--line);padding-top:8px;font-size:13px}
+.flash{outline:3px solid var(--accent)}
+.empty{text-align:center;color:var(--soft);padding:40px 16px;border:2px dashed var(--line);border-radius:12px;grid-column:1/-1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:560px;margin:0 auto 14px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(420px,calc(100% - 32px));padding:18px}
+dialog::backdrop{background:#0008}
+.error{color:var(--lost);margin:0;font-weight:600}
+.error:empty{display:none}
+.msgs{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto;margin-block:10px}
+.msg{align-self:flex-start;max-width:85%;padding:7px 11px;border-radius:12px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--on)}
+.send{display:flex;gap:8px}
+.send input{min-width:0}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:8px;z-index:9;width:max-content;max-width:90%}
+</style>
 </head>
 <body>
 <header>
@@ -61,11 +122,12 @@
 
 <dialog id="auth">
   <form novalidate>
-    <h2>Who are you?</h2>
-    <p class="meta">Enter a name. Others see only this. This demo saves everything in this browser and has no passwords.</p>
-    <label>Name<input name="name" maxlength="30" placeholder="Asha 9B"></label>
+    <h2>Sign in to continue</h2>
+    <p class="meta">Others see only your name. New here? Pick a name and password, then choose Create account.</p>
+    <label>Name<input name="name" maxlength="30" autocomplete="username" placeholder="Asha 9B"></label>
+    <label>Password (6 or more characters)<input name="password" type="password" autocomplete="current-password"></label>
     <p class="error" role="alert"></p>
-    <div class="row"><button class="primary">Continue</button><button type="button" data-close>Cancel</button></div>
+    <div class="row"><button class="primary" value="login">Sign in</button><button value="signup">Create account</button><button type="button" data-close>Cancel</button></div>
   </form>
 </dialog>
 
@@ -81,6 +143,288 @@
 
 <div id="toast" role="status" hidden></div>
 
-<script src="script.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+let items = [], chats = [], me = null, token = null, typeFilter = '', photoData = null, claimId = null;
+try { token = localStorage.getItem('lf-token'); } catch {}
+
+// Build elements with text only, so nothing a user types is ever run as HTML
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+}
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch('/api/' + path, {
+    method,
+    headers: { ...(body && { 'Content-Type': 'application/json' }), ...(token && { Authorization: 'Bearer ' + token }) },
+    body: body && JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Something went wrong. Try again.');
+  return data;
+}
+
+function toast(message) {
+  const t = $('#toast');
+  t.textContent = message; t.hidden = false;
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => t.hidden = true, 3500);
+}
+
+function needSignIn() {
+  if (me) return false;
+  $('#auth').showModal();
+  return true;
+}
+
+const niceDate = d => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+async function act(fn) {
+  try { await fn(); await refresh(); } catch (e) { toast(e.message); }
+}
+
+function card(item, inMine) {
+  const actions = el('div', { className: 'row' });
+  if (item.mine) {
+    const returned = item.status === 'returned';
+    actions.append(el('button', {
+      className: returned ? '' : 'primary', textContent: returned ? 'Put back on board' : 'Mark as returned',
+      onclick: () => act(async () => {
+        await api(`items/${item.id}/status`, 'POST', { status: returned ? 'active' : 'returned' });
+        toast(returned ? 'Back on the board' : 'Marked as returned');
+      }),
+    }));
+    if (inMine) {
+      const del = el('button', { textContent: 'Delete' });
+      // Two taps to delete, so one slip does not remove a post
+      del.onclick = () => {
+        if (del.textContent === 'Delete') { del.textContent = 'Tap again to delete'; return; }
+        act(() => api('items/' + item.id, 'DELETE'));
+      };
+      actions.append(del);
+    }
+  } else if (item.chatId) {
+    actions.append(el('button', { textContent: 'Open your chat', onclick: () => location.hash = 'messages' }));
+  } else {
+    actions.append(el('button', {
+      className: 'primary', textContent: item.type === 'found' ? 'This is mine' : 'I found this',
+      onclick: () => openClaim(item),
+    }));
+  }
+
+  // Suggestions appear only to the person who posted, to keep the board calm
+  const matches = item.mine ? item.matches.map(m => {
+    const other = items.find(i => i.id === m.id);
+    return other && el('div', { className: 'match' },
+      el('button', { className: 'link', textContent: `Possible match: ${other.name} (${other.type}, ${other.place})`, onclick: () => jumpTo(other.id) }),
+      el('div', { className: 'meta', textContent: m.reason }));
+  }) : [];
+
+  return el('article', { className: 'tag ' + item.type, id: (inMine ? 'm-' : 'i-') + item.id },
+    el('div', { className: 'stub' },
+      el('span', { textContent: (item.type === 'lost' ? 'Lost' : 'Found') + (item.status === 'returned' ? ' · Returned' : '') }),
+      el('span', { textContent: item.category })),
+    item.photo && el('img', { src: item.photo, alt: 'Photo of ' + item.name, loading: 'lazy' }),
+    el('div', { className: 'body' },
+      el('h3', { textContent: item.name }),
+      el('div', { className: 'meta', textContent: `${item.place} · ${niceDate(item.date)}` }),
+      el('p', { textContent: item.description }),
+      el('div', { className: 'meta', textContent: item.mine ? 'Posted by you' : 'Posted by ' + item.postedBy }),
+      actions, ...matches));
+}
+
+function jumpTo(id) {
+  typeFilter = ''; $('#search').value = ''; $('#catFilter').value = '';
+  location.hash = 'board';
+  renderBoard();
+  const node = document.getElementById('i-' + id);
+  if (!node) return;
+  node.scrollIntoView({ block: 'center' });
+  node.classList.add('flash');
+  setTimeout(() => node.classList.remove('flash'), 2500);
+}
+
+function renderBoard() {
+  for (const b of $('#typeSeg').children) b.setAttribute('aria-pressed', b.dataset.t === typeFilter);
+  const terms = $('#search').value.toLowerCase().split(/\s+/).filter(Boolean);
+  const category = $('#catFilter').value;
+  const list = items.filter(i => i.status === 'active'
+    && (!typeFilter || i.type === typeFilter)
+    && (!category || i.category === category)
+    && terms.every(t => `${i.name} ${i.description} ${i.place} ${i.category}`.toLowerCase().includes(t)));
+  const empty = items.some(i => i.status === 'active')
+    ? 'Nothing matches. Try another word or clear the filters.'
+    : 'The board is empty. Use "Post item" to add the first one.';
+  $('#board').replaceChildren(...(list.length ? list.map(i => card(i)) : [el('p', { className: 'empty', textContent: empty })]));
+}
+
+function renderMine() {
+  const list = items.filter(i => i.mine);
+  const empty = me ? 'You have not posted anything yet.' : 'Sign in to see your posts.';
+  $('#mine').replaceChildren(...(list.length ? list.map(i => card(i, true)) : [el('p', { className: 'empty', textContent: empty })]));
+}
+
+// Chat boxes are updated in place so a half-typed reply is not wiped on refresh
+function renderChats() {
+  const box = $('#chats');
+  box.querySelector(':scope > .empty')?.remove();
+  for (const node of [...box.children]) if (!chats.some(c => 'c-' + c.id === node.id)) node.remove();
+  if (!chats.length) box.append(el('p', { className: 'empty', textContent: me ? 'No messages yet. Tap "This is mine" or "I found this" on a post to start.' : 'Sign in to see your messages.' }));
+
+  for (const c of chats) {
+    let node = document.getElementById('c-' + c.id);
+    if (!node) {
+      const input = el('input', { maxLength: 500, placeholder: 'Write a reply', ariaLabel: 'Reply' });
+      const form = el('form', { className: 'send' }, input, el('button', { className: 'primary', textContent: 'Send' }));
+      form.onsubmit = e => {
+        e.preventDefault();
+        if (!input.value.trim()) return;
+        act(async () => { await api(`chats/${c.id}/messages`, 'POST', { text: input.value }); input.value = ''; });
+      };
+      node = el('div', { className: 'panel', id: 'c-' + c.id },
+        el('h3'), el('div', { className: 'meta' }), el('div', { className: 'msgs' }), form);
+      box.append(node);
+    }
+    node.querySelector('h3').textContent = c.item.name;
+    node.querySelector('.meta').textContent = `Private chat with ${c.with} · ${c.item.type} item` +
+      (c.item.status === 'returned' ? ' · returned' : '') + '. Meet at the school office or with an adult.';
+    const msgs = node.querySelector('.msgs');
+    if (msgs.children.length !== c.messages.length) {
+      msgs.replaceChildren(...c.messages.map(m => el('div', { className: 'msg' + (m.mine ? ' me' : ''), textContent: m.text })));
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  }
+}
+
+function renderHeader() {
+  const unread = chats.reduce((n, c) => n + c.unread, 0);
+  $('#unread').textContent = unread;
+  $('#unread').hidden = !unread;
+  $('#who').replaceChildren(...(me
+    ? [el('span', { className: 'meta', textContent: me }), el('button', { textContent: 'Sign out', onclick: signOut })]
+    : [el('button', { textContent: 'Sign in', onclick: () => $('#auth').showModal() })]));
+}
+
+async function signOut() {
+  await api('logout', 'POST', {}).catch(() => {});
+  token = me = null; chats = [];
+  try { localStorage.removeItem('lf-token'); } catch {}
+  $('#chats').replaceChildren();
+  refresh();
+}
+
+async function refresh() {
+  items = await api('items');
+  chats = me ? await api('chats') : [];
+  // Redraw the cards only when something changed, so the 5 second check does not make them flicker
+  const key = JSON.stringify([me, items]);
+  if (key !== refresh.shown) { refresh.shown = key; renderBoard(); renderMine(); }
+  renderChats(); renderHeader();
+  if (location.hash === '#messages') {
+    for (const c of chats.filter(c => c.unread)) await api(`chats/${c.id}/read`, 'POST', {});
+    chats.forEach(c => c.unread = 0);
+    renderHeader();
+  }
+}
+
+function showView() {
+  const view = ['board', 'post', 'messages', 'mine'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'board';
+  for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== 'v-' + view;
+  for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('aria-current', a.hash === '#' + view);
+  if (view !== 'board') needSignIn();
+}
+
+function openClaim(item) {
+  if (needSignIn()) return;
+  claimId = item.id;
+  const d = $('#claim');
+  d.querySelector('h2').textContent = item.type === 'found' ? 'This is mine' : 'I found this';
+  d.querySelector('.meta').textContent = item.type === 'found'
+    ? `Tell ${item.postedBy} something only the owner would know about "${item.name}".`
+    : `Tell ${item.postedBy} where you found "${item.name}" and how to get it back.`;
+  d.querySelector('form').reset();
+  d.querySelector('.error').textContent = '';
+  d.showModal();
+}
+
+// Runs a form submit, showing any problem inside the form
+function onSubmit(form, fn) {
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const error = form.querySelector('.error'), button = e.submitter || form.querySelector('button');
+    error.textContent = ''; button.disabled = true;
+    try { await fn(form, button); } catch (err) { error.textContent = err.message; }
+    button.disabled = false;
+  };
+}
+
+onSubmit($('#auth form'), async (form, button) => {
+  const result = await api(button.value === 'signup' ? 'signup' : 'login', 'POST', Object.fromEntries(new FormData(form)));
+  token = result.token; me = result.name;
+  try { localStorage.setItem('lf-token', token); } catch {}
+  form.reset(); $('#auth').close();
+  await refresh();
+});
+
+onSubmit($('#claim form'), async form => {
+  await api(`items/${claimId}/claim`, 'POST', Object.fromEntries(new FormData(form)));
+  $('#claim').close();
+  await refresh();
+  toast('Sent. Replies will appear in Messages.');
+});
+
+onSubmit($('#postForm'), async form => {
+  if (needSignIn()) return;
+  const item = await api('items', 'POST', { ...Object.fromEntries(new FormData(form)), photo: photoData });
+  form.reset(); photoData = null; $('#preview').hidden = true; setToday();
+  await refresh();
+  const found = items.find(i => i.id === item.id).matches.length;
+  location.hash = found ? 'mine' : 'board';
+  toast(found ? `Posted. We found ${found} possible match${found > 1 ? 'es' : ''}.` : 'Posted to the board');
+});
+
+// Shrink photos in the browser before upload. Redrawing also removes location data.
+$('#photo').onchange = async e => {
+  const file = e.target.files[0], preview = $('#preview');
+  photoData = null; preview.hidden = true;
+  if (!file) return;
+  try {
+    const img = await createImageBitmap(file);
+    const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+    const canvas = el('canvas', { width: Math.round(img.width * scale), height: Math.round(img.height * scale) });
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    photoData = canvas.toDataURL('image/jpeg', 0.8);
+    preview.src = photoData; preview.hidden = false;
+  } catch { e.target.value = ''; toast('That file is not a photo we can read. Try a JPG or PNG.'); }
+};
+
+function setToday() {
+  const date = $('#postForm').elements.date;
+  const now = new Date();
+  date.value = date.max = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => b.closest('dialog').close();
+$('#typeSeg').onclick = e => { if (e.target.dataset.t !== undefined) { typeFilter = e.target.dataset.t; renderBoard(); } };
+$('#search').oninput = $('#catFilter').onchange = renderBoard;
+window.onhashchange = () => { showView(); refresh().catch(() => {}); };
+
+(async () => {
+  setToday();
+  try {
+    const info = await api('me');
+    me = info.name;
+    for (const c of info.categories) { $('#catFilter').add(new Option(c)); $('#catPost').add(new Option(c)); }
+    showView();
+    await refresh();
+  } catch {
+    $('#board').replaceChildren(el('p', { className: 'empty', textContent: 'Cannot reach the server. Start it with "node server.js", then open http://localhost:3000' }));
+  }
+  // Check for new posts and replies every 5 seconds, unless someone is mid-tap on a delete
+  setInterval(() => { if (!document.hidden && !document.activeElement?.closest('.tag')) refresh().catch(() => {}); }, 5000);
+})();
+</script>
 </body>
 </html>
